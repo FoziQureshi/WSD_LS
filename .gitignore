@@ -2,9 +2,11 @@
 .ipynb_checkpoints/
 __pycache__/
 
-# Larger than GitHub's limit of 100 MB per file (see README.md)
-Set_02/Data/*_all_file_labeled_data_DistilBERT.csv
+# Trained networks of Set_02 (see "Files not included" in README.md)
 Set_02/saved_model_DistilBERT/
+
+# Trained Word2Vec model, 1.3 GB (made by Set_01/Version_3/0_Train_Word2Vec.ipynb)
+Set_01/Version_3/embeddings/urmono_skipgram_dl4j.txt
 
 # Downloaded data and tools (see "Setup" in README.md)
 /DataSet/
