@@ -1,0 +1,13 @@
+# Automatic copies and caches
+.ipynb_checkpoints/
+__pycache__/
+
+# Larger than GitHub's limit of 100 MB per file (see README.md)
+Set_02/Data/*_all_file_labeled_data_DistilBERT.csv
+Set_02/saved_model_DistilBERT/
+
+# Downloaded data and tools (see "Setup" in README.md)
+/DataSet/
+/Set_01/DataSet/
+/java_tools/
+/models/
