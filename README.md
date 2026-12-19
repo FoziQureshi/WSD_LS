@@ -7,7 +7,7 @@ There are two sets of experiments:
 | | Idea | Models | Role |
 |---|---|---|---|
 | **Proposed Set of Experiments 1** (`Set_01`) | Describe the target word by its vector from an Urdu BERT model instead of Word2Vec features | One classifier per word: naive Bayes, SVM, KNN, ID3, and multilayer perceptron (MLP) | Main method |
-| **Proposed Set of Experiments 2** (`Set_02`) | Match the target word with the descriptions (glosses) of its senses, using DistilBERT vectors | One attention and cosine-similarity network for all 50 words | Exploratory |
+| **Proposed Set of Experiments 2** (`Set_02`) | Match the target word with the descriptions (glosses) of its senses, using DistilBERT vectors | One network for all 50 words, our own design with attention and cosine similarity | Exploratory |
 
 ## Results
 
@@ -26,9 +26,11 @@ Accuracy in percent on the test files, averaged over the 50 words. Always choosi
 - The Word2Vec columns are the mean of five feature sizes (100 to 500 nearest words).
 - The published results are from Table 7 of Saeed et al. (see [Citation](#citation)). Their bag-of-words naive Bayes model (81.50) is still the highest score in this table.
 - Bagging was chosen for ID3 by 10-fold cross-validation on the training files only.
-- The code of the Word2Vec reproduction is not in this repository (see [Files not included](#files-not-included)). Its scores are in [`Results_Log.md`](Set_01/BasePaperCode/Results_Log.md), which records every version of the experiments.
+- The code of our Word2Vec reproduction is in `Set_01/Version_3`. [`Results_Log.md`](Set_01/BasePaperCode/Results_Log.md) records every version of the experiments.
 
 ### Proposed Set of Experiments 2
+
+This network is our own proposed model. It is not part of the corpus paper.
 
 | Measure | Score |
 |---|---|
@@ -49,6 +51,12 @@ Set_01/
     wsd_common.py             shared code: data, features, scores
     Results_Log.md            history and scores of all versions
     embeddings/, results/     saved vectors and scores
+  Version_3/                Word2Vec reproduction, our main baseline (deeplearning4j and Weka)
+    0_Train_Word2Vec.ipynb    trains Word2Vec and finds the nearest words
+    2_ ... 6_                 one notebook per classifier
+    7_Comparison.ipynb        comparison with the published results
+    wsd_common.py             shared code
+    embeddings/, results/     nearest words and saved scores
   proposedSolution/         Proposed Set of Experiments 1 (Urdu BERT and Weka)
     0_Contextual_Embeddings.ipynb   makes the BERT vectors
     2_ ... 6_                       one notebook per classifier
@@ -60,12 +68,20 @@ Set_02/                     Proposed Set of Experiments 2 (PyTorch)
   MaxCosineSimilarity.ipynb   the matching network; gives the 86.95 above
   DistilBERT_model_1.ipynb    the same network without attention; its training failed (loss is nan)
   1_MaxCosineSimilarity.ipynb Google Colab version with two more layers; its saved test output is from an earlier run
-  Data/                       number of senses for each sentence
+  Data/                       DistilBERT vectors and labels of all pairs (Git LFS), number of senses for each sentence
 ```
 
-The scores in `BasePaperCode` count every tagged occurrence of a word, so its baseline is 69.30. The scores in `proposedSolution` count one instance per sentence, so its baseline is 70.77. Compare each score with its own baseline.
+`BasePaperCode` counts every tagged occurrence of a word, so its baseline is 69.30. `Version_3` and `proposedSolution` count one instance per sentence, so their baseline is 70.77. Compare each score with its own baseline.
 
 ## Setup
+
+The two data files in `Set_02/Data` are large (1.2 GB together) and are stored with [Git LFS](https://git-lfs.com). Install Git LFS before you clone the repository. To clone without the large files, use:
+
+```
+git clone --config lfs.fetchexclude="*" https://github.com/FoziQureshi/WSD_LS.git
+```
+
+You can download them later with `git lfs pull --include="Set_02/Data/*" --exclude=""`.
 
 We used Windows, Python 3.10, and these packages:
 
@@ -77,31 +93,26 @@ The notebooks look for the data and tools in fixed places, which are not part of
 
 | What | Where to get it | Where to put it | Needed for |
 |---|---|---|---|
-| ULS-WSD-18 corpus | [GitHub](https://github.com/alisaeed007/ULS-WSD-18-Corpus) | `DataSet/ULS-WSD-18-Corpus/` | `proposedSolution` |
+| ULS-WSD-18 corpus | [GitHub](https://github.com/alisaeed007/ULS-WSD-18-Corpus) | `DataSet/ULS-WSD-18-Corpus/` | `Version_3`, `proposedSolution` |
 | The same corpus, a second copy | as above | `Set_01/DataSet/ULS-WSD-18-Corpus/` | `BasePaperCode` |
-| UrMono text corpus, `urdu-plain-text-corpus.gz` | [LINDAT](https://hdl.handle.net/11858/00-097C-0000-0023-65A9-5) | `Set_01/DataSet/UrMono/` | Only to train Word2Vec again |
-| Weka 3.6.14, `weka-stable-3.6.14.jar` | [Maven Central](https://repo1.maven.org/maven2/nz/ac/waikato/cms/weka/weka-stable/3.6.14/) | `java_tools/weka/` | `proposedSolution` |
-| Java 8 runtime for Windows | [Adoptium](https://adoptium.net/temurin/releases/?version=8) | `java_tools/java/<folder>/`, so that `bin/server/jvm.dll` is inside it | `proposedSolution` |
+| UrMono text corpus, `urdu-plain-text-corpus.gz` | [LINDAT](https://hdl.handle.net/11858/00-097C-0000-0023-65A9-5) | `DataSet/UrMono/` for `Version_3`, `Set_01/DataSet/UrMono/` for `BasePaperCode` | Only to train Word2Vec again |
+| Weka 3.6.14, `weka-stable-3.6.14.jar` | [Maven Central](https://repo1.maven.org/maven2/nz/ac/waikato/cms/weka/weka-stable/3.6.14/) | `java_tools/weka/` | `Version_3`, `proposedSolution` |
+| Java 8 runtime for Windows | [Adoptium](https://adoptium.net/temurin/releases/?version=8) | `java_tools/java/<folder>/`, so that `bin/server/jvm.dll` is inside it | `Version_3`, `proposedSolution` |
+| deeplearning4j 0.9.1 (`deeplearning4j-nlp` and `nd4j-native`, with the jar files they depend on) | [Maven Central](https://repo1.maven.org/maven2/org/deeplearning4j/deeplearning4j-nlp/0.9.1/) | `java_tools/deeplearning4j/` | Only to train Word2Vec again in `Version_3` |
 | Urdu BERT, `farahadeeba/urdu-bert-64k` | [Hugging Face](https://huggingface.co/farahadeeba/urdu-bert-64k/tree/6f426996ca3507762f3e351704fa63ceab684baf) | `models/urdu-bert-64k/`, with a text file `REVISION.txt` that holds the revision number | Only to make the BERT vectors again |
 
 The paths are set at the top of each `wsd_common.py` file, so you can also change them there.
 
 ## How to run
 
-**Set 1.** Open the notebooks in number order. The Word2Vec neighbors and the BERT vectors are already saved in the `embeddings` folders, so you can skip both notebooks that start with `0_`.
+**Set 1.** Open the notebooks in number order. The Word2Vec neighbors and the BERT vectors are already saved in the `embeddings` folders, so you can skip the notebooks that start with `0_`. `Version_3` comes before `proposedSolution`, which compares its scores with those in `Version_3/results`.
 
-In `proposedSolution`, training and scoring work with the files above. The cells that compare with our Word2Vec reproduction, and the chart notebooks, also need its result files in `Set_01/Version_3/results/`, which are not included.
-
-**Set 2.** Run `MaxCosineSimilarity.ipynb`. It needs the two large data files listed below. No random seed was set, so a new run can give slightly different scores.
+**Set 2.** Create the folder `Set_02/saved_model_DistilBERT` first, because the notebook saves the trained network there. Then run `MaxCosineSimilarity.ipynb`. It needs the two large files in `Set_02/Data`. The notebook sets no random seed, so the score changes a little from run to run.
 
 ## Files not included
 
-| File | Size | Reason |
-|---|---|---|
-| `Set_02/Data/train_all_file_labeled_data_DistilBERT.csv` | 783 MB | Larger than GitHub's limit of 100 MB per file |
-| `Set_02/Data/test_all_file_labeled_data_DistilBERT.csv` | 391 MB | Same |
-| `Set_02/saved_model_DistilBERT/` (trained network) | 149 MB per file | Same |
-| `Set_01/Version_3/` (Word2Vec reproduction with deeplearning4j and Weka) | | Not part of this code folder |
+- **Trained network of Set 2.** This is our own proposed model, not a model of the corpus paper. The file of the run that gave 86.95 was overwritten by a later run.
+- **Trained Word2Vec model of `Version_3`** (1.3 GB). The experiments need only its nearest words, which are in `Version_3/embeddings/nearest_words.csv`. Run `0_Train_Word2Vec.ipynb` to make the model again.
 
 ## Citation
 
